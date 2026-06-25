@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="AI Voice-Assisted Smart Home Control Dashboard — Monitor sensors and control fan & light remotely">
+    <title>Smart Home — Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- ── Header ──────────────────────────────────────── -->
+    <header class="header">
+        <div class="header-left">
+            <div class="logo">🏠</div>
+            <div>
+                <h1>Smart Home Assistant</h1>
+                <p class="subtitle">RA6E2 + ESP32 IoT System</p>
+            </div>
+        </div>
+        <div class="header-right">
+            <div class="daynight-badge" id="dayNightBadge">
+                <span class="daynight-icon" id="dayNightIcon">☀️</span>
+                <span class="daynight-label" id="dayNightLabel">Day</span>
+            </div>
+            <div class="connection-badge" id="connectionBadge">
+                <span class="dot"></span>
+                <span class="label">Connecting...</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="main">
+        <!-- ── Status Cards Row ────────────────────────── -->
+        <section class="status-row">
+            <!-- Device Status -->
+            <div class="card device-card">
+                <div class="card-header">
+                    <span class="card-icon">📡</span>
+                    <span class="card-title">Device Status</span>
+                </div>
+                <div class="device-status">
+                    <div class="status-indicator" id="deviceStatus">
+                        <span class="status-dot offline"></span>
+                        <span class="status-text">ESP32 Offline</span>
+                    </div>
+                    <div class="last-seen" id="lastSeen">Last seen: —</div>
+                </div>
+            </div>
+
+            <!-- Temperature -->
+            <div class="card sensor-card">
+                <div class="card-header">
+                    <span class="card-icon">🌡️</span>
+                    <span class="card-title">Temperature</span>
+                </div>
+                <div class="sensor-value">
+                    <span class="big-number" id="tempValue">--</span>
+                    <span class="unit">°C</span>
+                </div>
+            </div>
+
+            <!-- Light Level -->
+            <div class="card sensor-card">
+                <div class="card-header">
+                    <span class="card-icon">☀️</span>
+                    <span class="card-title">Light Level</span>
+                </div>
+                <div class="sensor-value">
+                    <span class="big-number" id="lightValue">--</span>
+                    <span class="unit">%</span>
+                </div>
+            </div>
+
+            <!-- PIR Presence -->
+            <div class="card sensor-card pir-card" id="pirCard">
+                <div class="card-header">
+                    <span class="card-icon">🚶</span>
+                    <span class="card-title">Presence</span>
+                </div>
+                <div class="pir-status">
+                    <span class="pir-dot" id="pirDot"></span>
+                    <span class="pir-text" id="pirText">No one</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── Appliance Controls ──────────────────────── -->
+        <section class="controls-row">
+            <!-- Fan Control -->
+            <div class="card control-card" id="fanCard">
+                <div class="appliance-visual">
+                    <div class="appliance-icon" id="fanIcon">
+                        <svg viewBox="0 0 100 100" class="fan-svg" id="fanSvg">
+                            <g transform="translate(50,50)" id="fanBlades">
+                                <ellipse rx="8" ry="30" fill="currentColor" opacity="0.85"/>
+                                <ellipse rx="8" ry="30" fill="currentColor" opacity="0.85" transform="rotate(90)"/>
+                                <ellipse rx="8" ry="30" fill="currentColor" opacity="0.85" transform="rotate(45)"/>
+                                <ellipse rx="8" ry="30" fill="currentColor" opacity="0.85" transform="rotate(135)"/>
+                                <circle r="6" fill="currentColor"/>
+                            </g>
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="appliance-name">Fan</h2>
+                        <span class="appliance-state" id="fanState">OFF</span>
+                        <div class="fan-speed" id="fanSpeedDisplay">
+                            <span class="fan-speed-value" id="fanSpeedValue">--</span>
+                            <span class="fan-speed-unit">RPM</span>
+                        </div>
+                    </div>
+                </div>
+                <button class="toggle-btn" id="fanToggle" onclick="toggleAppliance('fan')">
+                    <span class="toggle-knob"></span>
+                </button>
+            </div>
+
+            <!-- Light Control -->
+            <div class="card control-card" id="lightCard">
+                <div class="appliance-visual">
+                    <div class="appliance-icon" id="lightIcon">
+                        <svg viewBox="0 0 100 100" class="light-svg">
+                            <path d="M50 15 C30 15 20 30 20 45 C20 58 30 65 35 72 L35 78 L65 78 L65 72 C70 65 80 58 80 45 C80 30 70 15 50 15Z"
+                                  fill="currentColor" opacity="0.85" id="bulbPath"/>
+                            <rect x="38" y="80" width="24" height="4" rx="2" fill="currentColor" opacity="0.5"/>
+                            <rect x="40" y="86" width="20" height="3" rx="1.5" fill="currentColor" opacity="0.4"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="appliance-name">Light</h2>
+                        <span class="appliance-state" id="lightState">OFF</span>
+                    </div>
+                </div>
+                <button class="toggle-btn" id="lightToggle" onclick="toggleAppliance('light')">
+                    <span class="toggle-knob"></span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ── Voice Status ────────────────────────────── -->
+        <section class="card voice-card" id="voiceCard">
+            <div class="card-header">
+                <span class="card-icon">🎤</span>
+                <span class="card-title">Voice Command</span>
+            </div>
+            <div class="voice-status-area" id="voiceStatusArea">
+                <div class="voice-status-indicator" id="voiceIndicator">
+                    <div class="voice-rings" id="voiceRings">
+                        <span class="v-ring v-ring-1"></span>
+                        <span class="v-ring v-ring-2"></span>
+                        <span class="v-ring v-ring-3"></span>
+                    </div>
+                    <div class="voice-icon-wrap" id="voiceIconWrap" onclick="togglePushToTalk()" style="cursor:pointer;" title="Click to speak">
+                        <svg class="voice-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="9" y="1" width="6" height="11" rx="3"></rect>
+                            <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                            <line x1="12" y1="19" x2="12" y2="23"></line>
+                            <line x1="8" y1="23" x2="16" y2="23"></line>
+                        </svg>
+                    </div>
+                </div>
+                <button class="push-to-talk-btn" id="pushToTalkBtn" onclick="togglePushToTalk()">
+                    🎤 Tap to Speak
+                </button>
+                <p class="voice-phase-text" id="voicePhaseText">🎧 Listening...</p>
+                <p class="voice-phase-hint" id="voicePhaseHint">Say "Hey Groot", or directly: "Light on / Fan off"</p>
+                <div class="text-command-area">
+                    <div class="text-command-input-wrap">
+                        <input type="text" id="textCommandInput" class="text-command-input" placeholder="Type a command... e.g. turn on the light" onkeydown="if(event.key==='Enter') sendTextCommandFromInput()">
+                        <button class="text-send-btn" id="textSendBtn" onclick="sendTextCommandFromInput()">Send ➤</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── Conversation Log ────────────────────────── -->
+        <section class="card log-card">
+            <div class="card-header">
+                <span class="card-icon">💬</span>
+                <span class="card-title">Voice Command Log</span>
+                <div class="listening-indicator" id="listeningIndicator">
+                    <span class="pulse-dot"></span>
+                    Listening...
+                </div>
+            </div>
+            <div class="log-container" id="logContainer">
+                <div class="log-empty" id="logEmpty">
+                    <span class="log-empty-icon">🎙️</span>
+                    <p>Waiting for voice commands...</p>
+                    <p class="log-hint">Say things like "Turn on the fan" or "It's too dark"</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ── Footer ──────────────────────────────────────── -->
+    <footer class="footer">
+        <p>Smart Home IoT System — RA6E2 + ESP32 + Web Dashboard</p>
+    </footer>
+
+    <script src="dashboard.js"></script>
+</body>
+</html>

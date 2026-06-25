@@ -1,0 +1,22 @@
+
+╔══════════════════════════════════════════════════════════════════╗
+║   🏠 Smart Home Voice Assistant Server                          ║
+║   📡 HTTP:      http://localhost:3000                           ║
+║   🔌 ESP32 WS:  ws://localhost:3000/esp32                       ║
+║   💻 Dashboard: http://localhost:3000                           ║
+║   🌐 Network:   http://10.234.99.54:3000  (use this IP in ESP32 config.h)  ║
+╚══════════════════════════════════════════════════════════════════╝
+    
+[WS] New connection: /dashboard
+[DASH] Dashboard connected (1 total)
+[WS] New connection: /dashboard
+[DASH] Dashboard connected (2 total)
+[DASH] Dashboard disconnected (1 total)
+[WS] New connection: /esp32
+[ESP32] Device connected
+[ESP32-RAW] Text message: {"type":"sensor_data","temperature":23.5,"lightLevel":75,"pirDetected":true,"fan":false,"light":false}
+[TEXT-CMD] Received: "Night song"
+[COMBO] ⚡ light status query detected (input: "night song")
+[CMD] ⚡ Fast shortcut used — skipping API call
+[TEXT-CMD] Reply: "The light is currently OFF."
+[TEXT-CMD] Commands: {}
